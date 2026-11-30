@@ -8,8 +8,14 @@ import {
   type TLShape,
   type TLShapeId,
 } from 'tldraw'
+import { getAssetUrlsByImport } from '@tldraw/assets/imports.vite'
 import { db } from '../db/db'
 import type { Lane } from '../db/schema'
+
+// Bundle tldraw's icons, fonts and translations with the app instead of
+// fetching them from cdn.tldraw.com at runtime (a blocked/slow CDN leaves
+// the whiteboard blank with no toolbar icons).
+const assetUrls = getAssetUrlsByImport()
 
 interface Props {
   lanes: Lane[]
@@ -244,6 +250,7 @@ export default function Whiteboard({ lanes, currentDate }: Props) {
       <Tldraw
         licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY}
         autoFocus={false}
+        assetUrls={assetUrls}
         components={components}
         persistenceKey="day-canvas-whiteboard"
         onMount={(editor: Editor) => {
